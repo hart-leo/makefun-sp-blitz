@@ -67,6 +67,7 @@ def solve(in_path, out_path):
                     lst.append(i)
 
     # --- one Dijkstra per distinct source, early stop on last target ---
+    st, et, ew_ = start, eto, ew
     for s, targets in by_source.items():
         dist = [INF] * n
         dist[s] = 0
@@ -78,17 +79,18 @@ def solve(in_path, out_path):
             d, u = pop(heap)
             if d != dist[u]:
                 continue
-            if u in targets:
-                for qi in targets[u]:
+            hit = targets.pop(u, None)
+            if hit is not None:
+                for qi in hit:
                     answers[qi] = d
                 remaining -= 1
                 if remaining == 0:
                     break
-            lo = start[u]
-            hi = start[u + 1]
+            lo = st[u]
+            hi = st[u + 1]
             for j in range(lo, hi):
-                nd = d + ew[j]
-                v = eto[j]
+                nd = d + ew_[j]
+                v = et[j]
                 if nd < dist[v]:
                     dist[v] = nd
                     push(heap, (nd, v))
